@@ -1,0 +1,31 @@
+# build output
+dist/
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# env
+.env
+.env.*
+!.env.example
+
+# editors / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# local tooling
+.netlify/
+lighthouse*.json
+.claude/settings.local.json
+
+# source copy of the CV (the published one is public/Taher_Jhabuawala_CV.pdf)
+/Taher Jhabuawala CV.pdf
