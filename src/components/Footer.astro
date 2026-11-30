@@ -1,0 +1,11 @@
+---
+import { profile } from '../data/profile';
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-border py-10">
+  <div class="container-x flex flex-col gap-3 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
+    <p>© {year} {profile.name}</p>
+    <p class="font-mono text-xs">Built with Astro · static, no tracking</p>
+  </div>
+</footer>

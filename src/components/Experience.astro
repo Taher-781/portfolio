@@ -1,0 +1,51 @@
+---
+import Section from './Section.astro';
+import { profile } from '../data/profile';
+---
+
+<Section id="experience" index="03" title="Experience">
+  <ol class="space-y-8">
+    {
+      profile.experience.map((r) => (
+        <li class="card p-6 sm:p-8" data-reveal>
+          <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+            <h3 class="text-xl font-semibold">
+              {r.title} <span class="text-muted">· {r.company}</span>
+            </h3>
+            <p class="font-mono text-sm text-muted">
+              {r.start} – {r.end}
+            </p>
+          </div>
+          <p class="mt-1 text-sm text-muted">{r.location}</p>
+
+          {r.milestones.length > 0 && (
+            <ol class="relative mt-6 ml-1 space-y-4 border-l border-border pl-6" aria-label="Career progression">
+              {r.milestones.map((m, i) => (
+                <li class="relative">
+                  <span
+                    aria-hidden="true"
+                    class:list={[
+                      'absolute top-1.5 -left-[1.95rem] size-3 rounded-full border-2',
+                      i === r.milestones.length - 1 ? 'border-accent bg-accent' : 'border-border bg-surface',
+                    ]}
+                  />
+                  <p class="font-medium">{m.title}</p>
+                  <p class="font-mono text-xs text-muted">{m.date}</p>
+                </li>
+              ))}
+            </ol>
+          )}
+
+          <ul class="mt-7 space-y-3">
+            {r.highlights.map((h) => (
+              <li class="flex gap-3 leading-relaxed">
+                <span aria-hidden="true" class="mt-2.5 size-1.5 shrink-0 rounded-full bg-accent" />
+                <span>{h}</span>
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))
+    }
+  </ol>
+</Section>

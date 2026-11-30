@@ -1,0 +1,50 @@
+---
+import Section from './Section.astro';
+import Icon from './Icon.astro';
+import { profile } from '../data/profile';
+---
+
+<Section
+  id="projects"
+  index="04"
+  title="Projects"
+  intro="Tools I've built to cut out manual work or make problems visible."
+>
+  <ul class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+    {
+      profile.projects.map((p) => (
+        <li class="card flex flex-col p-6 transition-colors hover:border-accent/60" data-reveal>
+          <h3 class="text-lg font-semibold leading-snug">{p.title}</h3>
+          {p.date && <p class="mt-1 font-mono text-xs text-muted">{p.date}</p>}
+
+          <p class="eyebrow mt-5 mb-1.5">problem</p>
+          <p class="leading-relaxed text-muted">{p.problem}</p>
+
+          <p class="eyebrow mt-5 mb-1.5">built</p>
+          <ul class="space-y-2 leading-relaxed">
+            {p.built.map((b) => (
+              <li>{b}</li>
+            ))}
+          </ul>
+
+          <p class="eyebrow mt-5 mb-2">stack</p>
+          <ul class="flex flex-wrap gap-1.5" aria-label="Technologies used">
+            {p.tech.map((t) => (
+              <li class="chip font-mono text-xs">{t}</li>
+            ))}
+          </ul>
+
+          {p.link && (
+            <div class="mt-auto pt-6">
+              <a href={p.link.href} class="link inline-flex items-center gap-1.5 font-medium" target="_blank" rel="noopener">
+                {p.link.label}
+                <Icon name="external" size={15} />
+                <span class="sr-only">: {p.title} (opens in new tab)</span>
+              </a>
+            </div>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</Section>

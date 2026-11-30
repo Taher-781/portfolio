@@ -1,0 +1,30 @@
+---
+import Section from './Section.astro';
+import { profile } from '../data/profile';
+---
+
+<Section id="about" index="01" title="About">
+  <div class="grid gap-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-16">
+    <div class="space-y-5 text-lg leading-relaxed" data-reveal>
+      {profile.summary.map((p) => <p class="text-pretty">{p}</p>)}
+    </div>
+    <dl class="grid grid-cols-2 gap-4 self-start" data-reveal>
+      {
+        profile.stats.map((s) => (
+          <div class="card p-5">
+            <dt class="text-sm text-muted">{s.label}</dt>
+            <dd class="order-first mb-1 font-mono text-3xl font-medium tracking-tight text-accent">{s.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</Section>
+
+<style>
+  /* Show the value above its label visually while keeping dt→dd order for assistive tech. */
+  dl > div {
+    display: flex;
+    flex-direction: column;
+  }
+</style>

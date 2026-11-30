@@ -1,0 +1,130 @@
+---
+import Section from './Section.astro';
+import Icon from './Icon.astro';
+import { profile } from '../data/profile';
+
+const form = profile.contactForm;
+const action = form.provider === 'formspree' ? form.endpoint : '/';
+const channels = [
+  { icon: 'mail' as const, label: 'Email', value: profile.email, href: `mailto:${profile.email}` },
+  { icon: 'linkedin' as const, label: 'LinkedIn', value: 'Taher Jhabuawala', href: profile.links.linkedin.href },
+  { icon: 'github' as const, label: 'GitHub', value: 'Taher-781', href: profile.links.github.href },
+];
+---
+
+<Section
+  id="contact"
+  index="06"
+  title="Get in touch"
+  intro="I'm open to infrastructure, automation and cloud/DevOps roles. Email is the fastest way to reach me."
+>
+  <div class:list={['grid gap-8', form.provider !== 'none' && 'lg:grid-cols-[1fr_1.2fr]']}>
+    <div data-reveal>
+      <ul class="space-y-3">
+        {
+          channels.map((c) => (
+            <li>
+              <a
+                href={c.href}
+                class="card group flex items-center gap-4 p-4 transition-colors hover:border-accent/60"
+                {...(c.icon !== 'mail' ? { target: '_blank', rel: 'me noopener' } : {})}
+              >
+                <span class="grid size-10 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent">
+                  <Icon name={c.icon} />
+                </span>
+                <span class="min-w-0">
+                  <span class="block text-sm text-muted">{c.label}</span>
+                  <span class="block truncate font-medium group-hover:text-accent">{c.value}</span>
+                </span>
+                {c.icon !== 'mail' && <span class="sr-only">(opens in new tab)</span>}
+              </a>
+            </li>
+          ))
+        }
+        <li class="card flex items-center gap-4 p-4">
+          <span class="grid size-10 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent">
+            <Icon name="pin" />
+          </span>
+          <span>
+            <span class="block text-sm text-muted">Location</span>
+            <span class="block font-medium">{profile.location} · IST (UTC+5:30)</span>
+          </span>
+        </li>
+      </ul>
+    </div>
+
+    {
+      form.provider !== 'none' && (
+        <form
+          class="card space-y-4 p-6 sm:p-8"
+          name={form.provider === 'netlify' ? form.name : undefined}
+          method="POST"
+          action={action}
+          data-contact-form
+          data-provider={form.provider}
+          data-netlify={form.provider === 'netlify' ? 'true' : undefined}
+          netlify-honeypot={form.provider === 'netlify' ? 'bot-field' : undefined}
+          data-reveal
+        >
+          {form.provider === 'netlify' && <input type="hidden" name="form-name" value={form.name} />}
+          <p class="hidden">
+            <label>
+              Leave this empty <input name={form.provider === 'netlify' ? 'bot-field' : '_gotcha'} tabindex="-1" autocomplete="off" />
+            </label>
+          </p>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="cf-name" class="mb-1.5 block text-sm font-medium">Name</label>
+              <input id="cf-name" name="name" type="text" required autocomplete="name" class="field" />
+            </div>
+            <div>
+              <label for="cf-email" class="mb-1.5 block text-sm font-medium">Email</label>
+              <input id="cf-email" name="email" type="email" required autocomplete="email" class="field" />
+            </div>
+          </div>
+          <div>
+            <label for="cf-message" class="mb-1.5 block text-sm font-medium">Message</label>
+            <textarea id="cf-message" name="message" rows="5" required class="field resize-y" />
+          </div>
+          <div class="flex flex-wrap items-center gap-4">
+            <button type="submit" class="btn btn-primary">
+              Send message <Icon name="arrow-right" />
+            </button>
+            <p data-form-status role="status" aria-live="polite" class="text-sm text-muted" />
+          </div>
+        </form>
+      )
+    }
+  </div>
+</Section>
+
+<script>
+  // Progressive enhancement: submit without leaving the page. Without JS the form posts normally.
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  const status = form?.querySelector<HTMLElement>('[data-form-status]');
+  form?.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    if (!status) return;
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    button?.setAttribute('disabled', '');
+    status.textContent = 'Sending…';
+    const data = new FormData(form);
+    try {
+      const netlify = form.dataset.provider === 'netlify';
+      const res = await fetch(form.action, {
+        method: 'POST',
+        headers: netlify
+          ? { 'Content-Type': 'application/x-www-form-urlencoded' }
+          : { Accept: 'application/json' },
+        body: netlify ? new URLSearchParams(data as unknown as Record<string, string>).toString() : data,
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      form.reset();
+      status.textContent = 'Thanks, your message was sent. I’ll reply by email.';
+    } catch {
+      status.textContent = 'Something went wrong. Please email me directly instead.';
+    } finally {
+      button?.removeAttribute('disabled');
+    }
+  });
+</script>
