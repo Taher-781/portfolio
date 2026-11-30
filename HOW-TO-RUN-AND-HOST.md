@@ -67,13 +67,13 @@ Then open **http://localhost:4321** again.
 
 ## Part 2: Host it online for free
 
-You have two options. **Option A (Netlify)** is recommended: the contact form works there with no extra setup.
+The site is hosted on **Netlify**: the contact form works there with no extra setup, and every `git push` updates the live site.
 
-### First: put the code on GitHub (both options need this)
+### First: put the code on GitHub
 
 1. Sign in to https://github.com (account: `Taher-781`).
 2. Click **+** (top right) → **New repository**.
-   - Name: `portfolio` (or `Taher-781.github.io` if you plan to use GitHub Pages and want the shortest URL)
+   - Name: `portfolio`
    - Choose **Public**
    - Do **not** tick "Add a README" (the project already has one)
    - Click **Create repository**
@@ -91,7 +91,7 @@ Refresh the GitHub page and your files should be there.
 
 ---
 
-### Option A: Netlify (recommended)
+### Deploy on Netlify
 
 1. Go to https://app.netlify.com and **sign up with GitHub**.
 2. Click **Add new site** → **Import an existing project** → **GitHub**.
@@ -116,27 +116,6 @@ Netlify rebuilds and publishes automatically within a minute or two.
 
 ---
 
-### Option B: GitHub Pages
-
-1. Push the code to GitHub (see above).
-2. In your repo on GitHub: **Settings** → **Pages** → under **Source**, choose **GitHub Actions**.
-3. Go to the **Actions** tab. The workflow "Deploy to GitHub Pages" runs on every push. When it shows a green tick, your site is live at:
-   - `https://taher-781.github.io/portfolio/` if the repo is named `portfolio`
-   - `https://taher-781.github.io/` if the repo is named `Taher-781.github.io`
-4. **Contact form fix (needed for GitHub Pages):** the built-in form only works on Netlify.
-   1. Create a free form at https://formspree.io and copy its URL (looks like `https://formspree.io/f/abcd1234`).
-   2. In `src\data\profile.ts`, change the last line to:
-      ```ts
-      contactForm: { provider: 'formspree', endpoint: 'https://formspree.io/f/abcd1234' },
-      ```
-      Or hide the form and keep only the email/LinkedIn/GitHub links:
-      ```ts
-      contactForm: { provider: 'none' },
-      ```
-   3. Commit and push.
-
----
-
 ## Part 3: After it's live
 
 - **Test it:** open the link on your phone, try both themes, click **Download CV**, and send yourself a test message through the form.
@@ -154,5 +133,5 @@ Netlify rebuilds and publishes automatically within a minute or two.
 | Port 4321 is already in use | An earlier server is still running. Press Ctrl + C in that terminal, or run `npm run dev -- --port 4322`. |
 | `git push` is rejected | The GitHub repo wasn't empty. Run `git pull origin main --allow-unrelated-histories`, then push again. |
 | Netlify build fails | Open the deploy log in Netlify. Usually it's a typo in `profile.ts`; run `npm run build` on your laptop to see the same error. |
-| GitHub Pages shows a blank or unstyled page | Make sure **Settings → Pages → Source** is set to **GitHub Actions**, not "Deploy from a branch". |
-| Contact form does nothing on GitHub Pages | Expected. Switch to Formspree or `none` (see Option B, step 4). |
+| Contact form messages aren't arriving | In Netlify: **Forms** → check the `contact` form is listed and set up an **Email notification**. |
+| `git push` says "Password authentication is not supported" | Run `git config --global credential.gitHubAuthModes browser`, push again, and sign in through the browser. |
