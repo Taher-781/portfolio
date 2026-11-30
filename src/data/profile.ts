@@ -149,7 +149,7 @@ export const profile: Profile = {
 
   stats: [
     { value: '100+', label: 'Servers managed' },
-    { value: '1+ yr', label: 'At a US-based MSP' },
+    { value: '2 yrs', label: 'At a US-based MSP' },
     { value: 'US', label: 'Multiple client accounts' },
     { value: '8.87', label: 'B.Tech CGPA / 10' },
   ],
@@ -227,7 +227,7 @@ export const profile: Profile = {
       end: 'Present',
       milestones: [
         { title: 'Joined as Cloud Engineer Intern', date: 'Dec 2024' },
-        { title: 'Promoted to full-time Cloud Engineer', date: '2025' },
+        { title: 'Promoted to full-time Cloud Engineer', date: 'Jul 2025' },
       ],
       highlights: [
         'Primary technical contact for multiple US-based clients. I manage 100+ servers and deliver cloud, server and network support under strict SLAs.',
