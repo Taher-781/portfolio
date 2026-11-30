@@ -101,7 +101,11 @@ Refresh the GitHub page and your files should be there.
    - Publish directory: `dist`
 5. Click **Deploy**. After 1–2 minutes you'll get a link like `https://random-name-123.netlify.app`.
 6. **Give it a nicer name:** Site configuration → **Change site name** → e.g. `taher-jhabuawala` → you get `https://taher-jhabuawala.netlify.app`.
-7. **Get contact form messages by email:**
+7. **Turn on the contact form (one time):** Netlify switches Forms off by default for new sites. Until you turn it on, sending a message shows "Something went wrong".
+   1. Site → **Forms** → **Enable form detection**.
+   2. **Deploys** → **Trigger deploy** → **Deploy site**, and wait for *Published*.
+   3. Back in **Forms**, a form named **`contact`** should now be listed. Send yourself a test message from the live site.
+8. **Get contact form messages by email:**
    Site → **Forms** → **Form notifications** → **Add notification** → **Email notification** → enter your email.
 
 **Updating the site later:** edit files, then run:
@@ -133,5 +137,6 @@ Netlify rebuilds and publishes automatically within a minute or two.
 | Port 4321 is already in use | An earlier server is still running. Press Ctrl + C in that terminal, or run `npm run dev -- --port 4322`. |
 | `git push` is rejected | The GitHub repo wasn't empty. Run `git pull origin main --allow-unrelated-histories`, then push again. |
 | Netlify build fails | Open the deploy log in Netlify. Usually it's a typo in `profile.ts`; run `npm run build` on your laptop to see the same error. |
-| Contact form messages aren't arriving | In Netlify: **Forms** → check the `contact` form is listed and set up an **Email notification**. |
+| Form says "Something went wrong" | Forms aren't enabled yet: **Forms** → **Enable form detection**, then **Trigger deploy** (step 7). |
+| Contact form messages aren't arriving by email | In Netlify: **Forms** → check the `contact` form is listed and set up an **Email notification**. |
 | `git push` says "Password authentication is not supported" | Run `git config --global credential.gitHubAuthModes browser`, push again, and sign in through the browser. |
