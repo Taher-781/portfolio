@@ -1,0 +1,198 @@
+---
+/**
+ * Decorative "living network" background + right-edge section index.
+ * Logic and tunable constants: src/scripts/network-bg.ts
+ */
+import { SECTIONS } from '../scripts/network-bg';
+---
+
+<!-- Decorative canvas: behind all content, no pointer events, hidden from assistive tech. -->
+<canvas class="net-canvas" data-net-canvas aria-hidden="true"></canvas>
+
+<!-- "connected" tag shown briefly when the packet reaches a section (wide screens only). -->
+<p class="net-tag" data-net-tag aria-hidden="true">
+  <span class="net-tag-line"><span class="net-tag-dot"></span>connected</span>
+  <span class="net-tag-line" data-net-tag-section></span>
+</p>
+
+<!-- Section index (>= 1024px). Real anchors: focusable, keyboard friendly. -->
+<nav class="net-index" data-net-index aria-label="Page sections">
+  <ol>
+    {
+      SECTIONS.map((s) => (
+        <li>
+          <a href={`#${s.id}`} data-section={s.id}>
+            <span class="net-index-num" aria-hidden="true">
+              {s.num}
+            </span>
+            <span class="net-index-label">{s.id}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<style>
+  .net-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1; /* above the page background, below all content */
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 800ms ease;
+  }
+  .net-canvas:global(.is-ready) {
+    opacity: 1;
+  }
+
+  /* ---- arrival tag ---- */
+  .net-tag {
+    display: none;
+  }
+  /* Only where the left gutter (outside the 68rem content column) fits the tag. */
+  @media (min-width: 1400px) {
+    .net-tag {
+      position: fixed;
+      left: 16px;
+      bottom: 20px;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      max-width: 136px;
+      padding: 6px 9px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.35;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(4px);
+      transition:
+        opacity 350ms ease,
+        transform 350ms ease;
+    }
+    .net-tag:global(.is-on) {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .net-tag-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .net-tag-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--accent);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .net-tag {
+      display: none !important;
+    }
+  }
+
+  /* ---- section index ---- */
+  .net-index {
+    display: none;
+  }
+  @media (min-width: 1024px) {
+    .net-index {
+      display: block;
+      position: fixed;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 30;
+    }
+  }
+  .net-index ol {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .net-index a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 4px;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 150ms ease;
+  }
+  .net-index a:hover,
+  .net-index a[aria-current='true'] {
+    color: var(--accent);
+  }
+  .net-index a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  .net-index a[aria-current='true'] .net-index-num::before {
+    content: '';
+    position: absolute;
+    left: -6px;
+    top: 50%;
+    width: 3px;
+    height: 3px;
+    border-radius: 999px;
+    background: var(--accent);
+    transform: translateY(-50%);
+  }
+
+  /* 1024–1399px: the content gutter is only ~32px, so show numbers only.
+     The label stays in the accessibility tree and pops out on hover/focus. */
+  @media (max-width: 1399px) {
+    .net-index-label {
+      position: absolute;
+      right: calc(100% + 6px);
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 2px 7px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--fg);
+      white-space: nowrap;
+      clip-path: inset(50%);
+      pointer-events: none;
+    }
+    .net-index a:hover .net-index-label,
+    .net-index a:focus-visible .net-index-label {
+      clip-path: none;
+    }
+  }
+</style>
+
+<script>
+  import { initNetworkBackground, initSectionIndex } from '../scripts/network-bg';
+
+  initSectionIndex();
+
+  // Start the canvas only after the page has loaded and gone idle, so it never
+  // competes with first paint or the main content.
+  const boot = () => {
+    const idle = (window as Window & { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback;
+    if (idle) idle(() => initNetworkBackground());
+    else window.setTimeout(initNetworkBackground, 200);
+  };
+  if (document.readyState === 'complete') boot();
+  else window.addEventListener('load', boot, { once: true });
+</script>
