@@ -94,3 +94,36 @@ The site is hosted on **Netlify**. To move it to another static host (GitHub Pag
 - The theme defaults to dark, follows `prefers-color-scheme: light`, and remembers the toggle choice. It's applied before first paint, so there's no flash.
 - Scroll reveals are disabled under `prefers-reduced-motion`, and content stays visible if JS is off.
 - Fonts are self-hosted (no third-party requests), and the main Inter file is preloaded.
+
+## Network background effect
+
+A decorative "living network" sits behind the whole page. A cloud packet routes node to node toward a point driven by scroll position, leaving a trail and lighting the links it crosses. When it reaches a new section, ripples spread through the network. A small "connected · experience · 21 ms" tag appears on wide screens; the ms values are decorative. A right-edge section index highlights where you are.
+
+**Files**
+- `src/scripts/network-bg.ts`: all logic, plus every tunable constant in `CONFIG` at the top, and the section list (`SECTIONS`) with the numbers and decorative ms values.
+- `src/components/NetworkBackground.astro`: the `<canvas>`, the arrival tag and the section index (used only on the home page).
+- Colours come from CSS variables in `src/styles/global.css`: `--net-accent` (blue: nodes, links, packet) and `--net-trail` (teal, = `--accent`: trail, lit links, ripples).
+
+**Constants you'll most likely tweak** (in `CONFIG`)
+
+| What | Constant | Default |
+|---|---|---|
+| Node count (desktop / phone) | `nodes.desktop`, `nodes.mobile` | 45 / 20 (×0.6 on ≤4-core devices) |
+| Node drift speed | `nodes.drift` | 0.3 px/frame |
+| Link distance | `links.distance` | 150 px |
+| Base opacity of links / nodes | `links.maxAlpha`, `nodes.alpha` | 0.2 / 0.3 |
+| Packet speed (base / when far) | `packet.speed`, `packet.maxSpeed` | 3.4 / 7 px/frame |
+| Packet size / halo | `packet.radius`, `packet.haloRadius` | 12 / 18 px |
+| Trail length / width | `trail.length`, `trail.minWidth`, `trail.maxWidth` | 70 points, 1–6 px |
+| Lit link fade | `litLink.fadeFrames` | 100 frames |
+| Ripple size / speed / rings | `ripple.maxRadius`, `ripple.speed`, `ripple.rings` | 130 px, 2.6 px/frame, 3 |
+| Arrival tolerance | `arrivalTolerance` | 60 px |
+| Tag display time | `tag.holdMs` | 1500 ms |
+
+**How it stays readable and fast**
+- **Text contrast is guaranteed.** After every frame, a mask caps the canvas opacity inside each text box that isn't on an opaque card, plus the header and the section index. Each cap is calculated from that text's own colour against the colours the effect draws with, so WCAG AA (4.5:1, or 3:1 for large text) holds in both themes, whatever passes behind. Cards already have solid backgrounds, so Skills and Experience content is never affected.
+- **One `requestAnimationFrame` loop**, which pauses when the tab is hidden. It starts only after the page has loaded and gone idle. Device pixel ratio is capped at 2, links are drawn in 5 batched strokes with early distance checks, and the frame loop allocates nothing (typed arrays, ring-buffer trail, precomputed colours), which avoids garbage-collection stutter.
+- **No layout reads while scrolling.** Section positions and text boxes are cached, and recomputed on resize, font load and theme change.
+- **`prefers-reduced-motion`:** one static frame (nodes, faint links, the packet resting near the scroll position), with no trail, ripples or tag. The section index still updates.
+- **Responsive:** the tag only shows at ≥1400px, where it fits in the left gutter without covering content. The section index shows labels at ≥1400px, numbers only at 1024–1399px (label on hover/focus), and is hidden below 1024px.
+- The canvas is `aria-hidden`, has no pointer events and takes no focus. Each arrival also dispatches a `net:arrival` event on `window` (`detail.section`) if you want to hook into it.
