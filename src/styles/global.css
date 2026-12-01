@@ -29,6 +29,9 @@
   --accent: #0e7c86; /* 5.0:1 on white */
   --accent-fg: #ffffff;
   --accent-soft: rgb(14 124 134 / 0.1);
+  /* Network background (src/scripts/network-bg.ts) */
+  --net-accent: #1d4ed8; /* nodes, links, packet */
+  --net-trail: var(--accent); /* trail, lit links, ripples */
   color-scheme: light;
 }
 
@@ -42,6 +45,8 @@
   --accent: #2dd4bf; /* 10:1 on bg */
   --accent-fg: #04201c;
   --accent-soft: rgb(45 212 191 / 0.12);
+  --net-accent: #3b82f6;
+  --net-trail: var(--accent);
   color-scheme: dark;
 }
 
